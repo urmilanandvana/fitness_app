@@ -1,5 +1,7 @@
 import 'package:fitness_app/core/utills/app_color.dart';
 import 'package:fitness_app/core/utills/global.dart';
+import 'package:fitness_app/core/utills/permission.dart';
+import 'package:fitness_app/core/utills/progress_indicator.dart';
 
 import 'package:fitness_app/core/widget/common_widget.dart';
 import 'package:fitness_app/core/widget/text.dart';
@@ -35,32 +37,42 @@ class WorkoutDetailView extends StatelessWidget {
 
       body: GetBuilder<DiscoverController>(
         builder: (c) {
-          return (workoutModel != null &&
-                  (workoutModel.programs ?? []).isNotEmpty)
+          return !c.internet
+              ? noInternetWidget(
+                  onTap: () async {
+                    ProgressLoader.show();
+
+                    c.internet = await isInternet();
+                    c.update();
+                    ProgressLoader.hide();
+                  },
+                )
+              : (workoutModel != null &&
+                    (workoutModel.programs ?? []).isNotEmpty)
               ? ListView.builder(
-                itemCount: workoutModel.programs?.length,
+                  itemCount: workoutModel.programs?.length,
 
-                padding: EdgeInsets.all(16.h),
-                shrinkWrap: true,
+                  padding: EdgeInsets.all(16.h),
+                  shrinkWrap: true,
 
-                itemBuilder: (context, index) {
-                  final data = workoutModel.programs?[index];
-                  return imageWithTextWidget(
-                    onTap: () {
-                      Get.find<HomeController>().getProgramRoutines(
-                        id: data?.levelId ?? '',
-                      );
-                      Get.toNamed(AppRoutes.kProgramRoutinesView);
-                    },
-                    padding: EdgeInsets.only(bottom: 16.h),
-                    image: data?.image ?? '',
-                    title: data?.title ?? '',
-                    firstText: '${data?.time ?? ''} mins',
-                    secondText: data?.level ?? '',
-                  );
-                },
-              )
-              : Center(child: cText(text: Global.emtyMsg));
+                  itemBuilder: (context, index) {
+                    final data = workoutModel.programs?[index];
+                    return imageWithTextWidget(
+                      onTap: () {
+                        Get.find<HomeController>().getProgramRoutines(
+                          id: (data?.levelId ?? '').toString(),
+                        );
+                        Get.toNamed(AppRoutes.kProgramRoutinesView);
+                      },
+                      padding: EdgeInsets.only(bottom: 16.h),
+                      image: data?.image ?? '',
+                      title: data?.title ?? '',
+                      firstText: '${data?.time ?? ''} mins',
+                      secondText: (data?.level ?? '').toString(),
+                    );
+                  },
+                )
+              : noDataWidget(msg: Global.emtyMsg);
         },
       ),
     );

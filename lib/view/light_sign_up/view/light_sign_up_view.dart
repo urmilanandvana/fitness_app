@@ -1,11 +1,15 @@
+import 'dart:developer';
+
 import 'package:fitness_app/core/utills/app_color.dart';
 import 'package:fitness_app/core/utills/app_spacing.dart';
 import 'package:fitness_app/core/utills/dialog.dart' show DialogUtils;
 import 'package:fitness_app/core/utills/global.dart';
 import 'package:fitness_app/core/widget/button_widget.dart';
+import 'package:fitness_app/core/widget/common_widget.dart';
+import 'package:fitness_app/core/widget/custom_clip.dart';
 import 'package:fitness_app/core/widget/text.dart';
-import 'package:fitness_app/routes/app_routes.dart';
 import 'package:fitness_app/view/light_sign_up/controller/light_sign_up_controller.dart';
+import 'package:fitness_app/view/light_sign_up/widget/focus_area_widget.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -13,7 +17,6 @@ import 'package:get/get.dart';
 
 class LightSignUpView extends StatelessWidget {
   const LightSignUpView({super.key});
-
   @override
   Widget build(BuildContext context) {
     return GetBuilder<LightSignUpController>(
@@ -26,7 +29,6 @@ class LightSignUpView extends StatelessWidget {
             leading: Container(),
             leadingWidth: 0,
             centerTitle: true,
-
             title:
                 Get.arguments?['title'] != null
                     ? cText(
@@ -36,7 +38,7 @@ class LightSignUpView extends StatelessWidget {
                       fontSize: 16.sp,
                     )
                     : Row(
-                      spacing: 10.w,
+                      spacing: 40.w,
                       children: [
                         GestureDetector(
                           onTap: () {
@@ -57,7 +59,7 @@ class LightSignUpView extends StatelessWidget {
                         Flexible(
                           child: LinearProgressIndicator(
                             value: 0.1,
-                            minHeight: 5.h,
+                            minHeight: 8.h,
                             borderRadius: BorderRadius.circular(10.r),
                             valueColor: AlwaysStoppedAnimation<Color>(
                               AppColor.primaryColor,
@@ -75,12 +77,13 @@ class LightSignUpView extends StatelessWidget {
                       ],
                     ),
           ),
-          bottomNavigationBar: Padding(
-            padding: EdgeInsets.all(16.h),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
+          bottomNavigationBar: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              divider(),
+              Padding(
+                padding: EdgeInsets.all(16.h),
+                child: Row(
                   spacing: 16.sp,
                   children: [
                     if (c.title == null)
@@ -152,8 +155,8 @@ class LightSignUpView extends StatelessWidget {
                     ),
                   ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
           body: PageView(
             controller: c.pageController,
@@ -176,7 +179,6 @@ class LightSignUpView extends StatelessWidget {
                           color: AppColor.textPrimaryColor,
                           fontWeight: FontWeight.w600,
                           fontSize: 24.sp,
-
                           textAlign: TextAlign.center,
                         ),
                       ),
@@ -194,45 +196,70 @@ class LightSignUpView extends StatelessWidget {
                       if (data['area'] != null) ...[
                         AppSpacing.h20,
                         Expanded(
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
+                          child: Stack(
                             children: [
-                              Flexible(
-                                child: ListView.builder(
-                                  padding: EdgeInsets.all(16.h),
-                                  itemCount: data['area'].length,
-                                  shrinkWrap: true,
-                                  itemBuilder: (context, index) {
-                                    var item = data['area'][index];
-                                    return GestureDetector(
-                                      onTap: () {
-                                        c.focusArea = item;
-                                        c.update();
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Expanded(
+                                    flex: 2,
+                                    child: ListView.builder(
+                                      padding: EdgeInsets.all(16.h),
+                                      itemCount: data['area'].length,
+                                      shrinkWrap: true,
+                                      itemBuilder: (context, index) {
+                                        var item = data['area'][index];
+                                        return GestureDetector(
+                                          onTap: () {
+                                            log("-----------");
+                                            c.focusArea = item;
+                                            c.update();
+                                          },
+                                          child: Container(
+                                            padding: EdgeInsets.all(12.h),
+                                            margin: EdgeInsets.only(
+                                              bottom: 15.h,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              border: Border.all(
+                                                width: 2,
+                                                color:
+                                                    (c.focusArea == item)
+                                                        ? AppColor.primaryColor
+                                                        : AppColor.greyColor
+                                                            .withOpacity(0.1),
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(10.r),
+                                            ),
+                                            child: cText(
+                                              text: item,
+                                              fontSize: 15.sp,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        );
                                       },
-                                      child: Container(
-                                        padding: EdgeInsets.all(12.h),
-                                        margin: EdgeInsets.only(bottom: 15.h),
-                                        decoration: BoxDecoration(
-                                          border: Border.all(
-                                            width: 2,
-                                            color:
-                                                (c.focusArea == item)
-                                                    ? AppColor.primaryColor
-                                                    : AppColor.greyColor
-                                                        .withOpacity(0.1),
-                                          ),
-                                          borderRadius: BorderRadius.circular(
-                                            10.r,
-                                          ),
-                                        ),
-                                        child: cText(
-                                          text: item,
-                                          fontSize: 15.sp,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    );
-                                  },
+                                    ),
+                                  ),
+                                  Expanded(
+                                    flex: 3,
+                                    child: Image.asset(
+                                      "assets/images/gym_boy.jpg",
+                                      height: 1.sh,
+                                      width: 1.sw,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Positioned.fill(
+                                child: IgnorePointer(
+                                  child: CustomPaint(
+                                    painter: ConnectionLinesPainter(
+                                      areas: data['area'],
+                                    ),
+                                  ),
                                 ),
                               ),
                             ],
@@ -244,6 +271,9 @@ class LightSignUpView extends StatelessWidget {
                           child: SizedBox(
                             width: 0.3.sw,
                             child: CupertinoPicker(
+                              squeeze: 1.2,
+                              diameterRatio: 4,
+                              looping: true,
                               selectionOverlay: Container(
                                 decoration: BoxDecoration(
                                   border: Border.symmetric(
@@ -254,23 +284,19 @@ class LightSignUpView extends StatelessWidget {
                                 ),
                               ),
                               itemExtent: 70,
-                              looping: true,
+
                               changeReportingBehavior:
                                   ChangeReportingBehavior.onScrollUpdate,
-                              scrollController: FixedExtentScrollController(
-                                initialItem:
-                                    (i == 2
-                                            ? (c.selectedAge - data['start'])
-                                            : i == 3
-                                            ? (c.selectedHeight - data['start'])
-                                            : i == 4
-                                            ? (c.selectedweight - data['start'])
-                                            : i == 9
-                                            ? (c.selectedWorkoutPlan -
-                                                data['start'])
-                                            : 0)
-                                        .toInt(),
-                              ),
+                              scrollController:
+                                  i == 2
+                                      ? c.ageFixedScrollController
+                                      : i == 3
+                                      ? c.heightFixedScrollController
+                                      : i == 4
+                                      ? c.weightFixedScrollController
+                                      : i == 9
+                                      ? c.workoutPlanFixedScrollController
+                                      : null,
 
                               onSelectedItemChanged: (value) {
                                 if (i == 2) {
@@ -288,6 +314,15 @@ class LightSignUpView extends StatelessWidget {
                                 (data['end'] - data['start']) + 1,
                                 (index) {
                                   int value = data['start'] + index;
+
+                                  bool isSelected =
+                                      ((i == 2 && value == c.selectedAge) ||
+                                          (i == 3 &&
+                                              value == c.selectedHeight) ||
+                                          (i == 4 &&
+                                              value == c.selectedweight) ||
+                                          (i == 9 &&
+                                              value == c.selectedWorkoutPlan));
                                   return Row(
                                     mainAxisSize: MainAxisSize.min,
                                     crossAxisAlignment:
@@ -297,29 +332,18 @@ class LightSignUpView extends StatelessWidget {
                                     children: [
                                       cText(
                                         text: value.toString(),
-                                        fontSize: 22.sp,
+                                        fontSize: isSelected ? 35.sp : 25.sp,
                                         color:
-                                            ((i == 2 &&
-                                                        value ==
-                                                            c.selectedAge) ||
-                                                    (i == 3 &&
-                                                        value ==
-                                                            c.selectedHeight) ||
-                                                    (i == 4 &&
-                                                        value ==
-                                                            c.selectedweight) ||
-                                                    (i == 9 &&
-                                                        value ==
-                                                            c.selectedWorkoutPlan))
+                                            isSelected
                                                 ? AppColor.primaryColor
-                                                : AppColor.greyColor,
-                                        fontWeight: FontWeight.w600,
+                                                : AppColor.textPrimaryColor,
+                                        fontWeight:
+                                            isSelected
+                                                ? FontWeight.w700
+                                                : FontWeight.w500,
                                       ),
 
-                                      if ((value == c.selectedAge) ||
-                                          (value == c.selectedHeight) ||
-                                          (value == c.selectedweight) ||
-                                          (value == c.selectedWorkoutPlan))
+                                      if (isSelected)
                                         cText(
                                           text: data['end_point'],
                                           fontSize: 10.sp,
@@ -439,7 +463,6 @@ class LightSignUpView extends StatelessWidget {
                               ),
                               onPageChanged: (i) {
                                 c.selectedIndex = i;
-
                                 c.gender = data['data'][i]['name'];
                                 c.update();
                               },
@@ -447,7 +470,6 @@ class LightSignUpView extends StatelessWidget {
                               itemBuilder: (context, index) {
                                 bool isCenter = index == c.selectedIndex;
                                 var items = data['data'][index];
-
                                 return AnimatedScale(
                                   scale: isCenter ? 1 : 0.8,
                                   duration: const Duration(milliseconds: 300),
@@ -466,7 +488,7 @@ class LightSignUpView extends StatelessWidget {
                                         Text(
                                           items["name"],
                                           style: TextStyle(
-                                            fontSize: 20.sp,
+                                            fontSize: 22.sp,
                                             fontWeight: FontWeight.w600,
                                           ),
                                         ),

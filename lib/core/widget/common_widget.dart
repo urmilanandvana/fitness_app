@@ -1,5 +1,7 @@
 import 'package:fitness_app/core/utills/app_color.dart';
 import 'package:fitness_app/core/utills/app_spacing.dart';
+import 'package:fitness_app/core/utills/global.dart';
+import 'package:fitness_app/core/widget/button_widget.dart';
 import 'package:fitness_app/core/widget/image.dart';
 import 'package:fitness_app/core/widget/text.dart';
 import 'package:flutter/material.dart';
@@ -30,6 +32,7 @@ Widget imageWithTextWidget({
               fit: BoxFit.cover,
               width: double.infinity,
               height: height ?? 0.15.sh,
+              memCacheWidth: 600,
             ),
           ),
 
@@ -92,22 +95,92 @@ Widget statCard({
   required String label,
   Color? color,
 }) {
-  return Column(
-    spacing: 7.h,
-    children: [
-      Icon(icon, color: color ?? AppColor.lightTextPrimaryColor),
+  return Container(
+    width: 1.sw,
 
-      cText(
-        text: value,
-        color: AppColor.textPrimaryColor,
-        fontSize: 16.sp,
-        fontWeight: FontWeight.w600,
-      ),
-      cText(
-        text: label,
-        color: AppColor.lightTextPrimaryColor,
-        fontSize: 10.sp,
-      ),
-    ],
+    padding: EdgeInsets.all(10.h),
+    decoration: BoxDecoration(
+      border: Border.all(color: AppColor.dividerColor),
+      borderRadius: BorderRadius.circular(10.r),
+    ),
+    child: Column(
+      spacing: 7.h,
+      children: [
+        Icon(icon, color: color ?? AppColor.textPrimaryColor),
+
+        cText(
+          text: value,
+          color: AppColor.textPrimaryColor,
+          fontSize: 16.sp,
+          fontWeight: FontWeight.w600,
+        ),
+        cText(
+          text: label,
+          color: AppColor.lightTextPrimaryColor,
+          fontSize: 10.sp,
+        ),
+      ],
+    ),
+  );
+}
+
+Widget divider() {
+  return Divider(color: AppColor.dividerColor, height: 0);
+}
+
+Widget verticalDivider() {
+  return VerticalDivider(color: AppColor.dividerColor);
+}
+
+Widget noInternetWidget({void Function()? onTap}) {
+  return Center(
+    child: Column(
+      crossAxisAlignment: .center,
+      mainAxisAlignment: .center,
+      children: [
+        Image.asset(
+          "assets/images/no-internet.png",
+          width: .7.sw,
+          height: .5.sh,
+        ),
+        AppSpacing.h20,
+
+        cText(
+          text: "No Internet Connection",
+          fontSize: 18.sp,
+          fontWeight: .w700,
+        ),
+        AppSpacing.h5,
+        cText(
+          text: "Connect to the internet to sync your fitness data",
+          fontSize: 12.sp,
+          textAlign: .center,
+          color: AppColor.text2Color,
+        ),
+        AppSpacing.h20,
+
+        IntrinsicWidth(
+          child: ButtonWidget(
+            text: "Try, again",
+            height: 30.h,
+            padding: EdgeInsets.symmetric(horizontal: 25.w),
+
+            onTap: onTap,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+Widget noDataWidget({String? msg}) {
+  return Center(
+    child: Column(
+      crossAxisAlignment: .center,
+      mainAxisAlignment: .center,
+      children: [
+        cText(text: msg ?? Global.emtyMsg, fontSize: 18.sp, fontWeight: .w700),
+      ],
+    ),
   );
 }

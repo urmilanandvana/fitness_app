@@ -7,16 +7,16 @@ String programRoutinesModelToJson(ProgramRoutinesModel data) =>
     json.encode(data.toJson());
 
 class ProgramRoutinesModel {
-  String? programId;
-  String? title;
-  String? focusArea;
-  String? programDescription;
-  String? totalEstimatedTime;
-  String? levelName;
-  String? levelTitle;
-  String? frequency;
-  String? intensity;
-  String? goal;
+  var programId;
+  var title;
+  var focusArea;
+  var programDescription;
+  var totalEstimatedTime;
+  var levelName;
+  var levelTitle;
+  var frequency;
+  var intensity;
+  var goal;
   List<Routine>? routines;
 
   ProgramRoutinesModel({
@@ -69,11 +69,11 @@ class ProgramRoutinesModel {
 }
 
 class Routine {
-  String? routineId;
-  String? routineName;
-  String? description;
-  String? durationMin;
-  String? kcalBurn;
+  var routineId;
+  var routineName;
+  var description;
+  var durationMin;
+  var kcalBurn;
 
   Routine({
     this.routineId,

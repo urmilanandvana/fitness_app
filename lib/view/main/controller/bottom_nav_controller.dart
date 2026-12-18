@@ -25,7 +25,8 @@ class BottomNavBindings extends Bindings {
   void dependencies() {
     Get.lazyPut<BottomNavController>(() => BottomNavController());
     Get.lazyPut<HomeController>(() => HomeController(), fenix: true);
-    Get.lazyPut<DiscoverController>(() => DiscoverController(), fenix: true);
+    Get.put(DiscoverController(), permanent: true);
+    // Get.lazyPut<DiscoverController>(() => DiscoverController(), fenix: true);
     Get.lazyPut<SettingController>(() => SettingController(), fenix: true);
   }
 }

@@ -19,7 +19,17 @@ class BottomNavView extends StatelessWidget {
           appBar: AppBar(
             backgroundColor: AppColor.whiteColor,
             surfaceTintColor: AppColor.whiteColor,
-            leading: Container(),
+            leading: Padding(
+              padding: EdgeInsets.only(left: 16.h),
+              child: Center(
+                child: Icon(
+                  Icons.run_circle_outlined,
+                  size: 25.h,
+                  color: AppColor.primaryColor,
+                ),
+              ),
+            ),
+
             leadingWidth: 0,
             centerTitle: true,
             title: cText(

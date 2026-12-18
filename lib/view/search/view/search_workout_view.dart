@@ -55,19 +55,18 @@ class SearchWorkoutView extends StatelessWidget {
                           onChanged: (p0) {
                             c.update();
                           },
-                          suffixIcon:
-                              c.searchTXTController.text.isEmpty
-                                  ? null
-                                  : GestureDetector(
-                                    onTap: () {
-                                      c.searchTXTController.text = '';
-                                      c.update();
-                                    },
-                                    child: Icon(
-                                      Icons.close,
-                                      color: AppColor.blackColor,
-                                    ),
+                          suffixIcon: c.searchTXTController.text.isEmpty
+                              ? null
+                              : GestureDetector(
+                                  onTap: () {
+                                    c.searchTXTController.text = '';
+                                    c.update();
+                                  },
+                                  child: Icon(
+                                    Icons.close,
+                                    color: AppColor.blackColor,
                                   ),
+                                ),
                           prefixIcon: Icon(
                             Icons.search,
                             size: 20.h,
@@ -84,6 +83,8 @@ class SearchWorkoutView extends StatelessWidget {
                   scrollDirection: Axis.horizontal,
                   padding: EdgeInsets.symmetric(horizontal: 16.h),
                   child: Row(
+                    crossAxisAlignment: .center,
+                    mainAxisAlignment: .start,
                     children: [
                       IntrinsicWidth(
                         child: ButtonWidget(
@@ -98,18 +99,15 @@ class SearchWorkoutView extends StatelessWidget {
                           margin: EdgeInsets.only(right: 10.w),
                           padding: EdgeInsets.symmetric(horizontal: 20.w),
                           text: "All",
-                          border:
-                              c.selectedType == 'All'
-                                  ? null
-                                  : Border.all(color: AppColor.greyColor),
-                          bgColor:
-                              c.selectedType == "All"
-                                  ? AppColor.primaryColor
-                                  : AppColor.whiteColor,
-                          textColor:
-                              c.selectedType == "All"
-                                  ? AppColor.whiteColor
-                                  : AppColor.blackColor,
+                          border: c.selectedType == 'All'
+                              ? null
+                              : Border.all(color: AppColor.greyColor),
+                          bgColor: c.selectedType == "All"
+                              ? AppColor.primaryColor
+                              : AppColor.whiteColor,
+                          textColor: c.selectedType == "All"
+                              ? AppColor.whiteColor
+                              : AppColor.blackColor,
                           height: 40.h,
                         ),
                       ),
@@ -131,18 +129,15 @@ class SearchWorkoutView extends StatelessWidget {
                               margin: EdgeInsets.only(right: 10.w),
                               padding: EdgeInsets.symmetric(horizontal: 20.w),
                               text: data,
-                              border:
-                                  c.selectedType == data
-                                      ? null
-                                      : Border.all(color: AppColor.greyColor),
-                              bgColor:
-                                  c.selectedType == data
-                                      ? AppColor.primaryColor
-                                      : AppColor.whiteColor,
-                              textColor:
-                                  c.selectedType == data
-                                      ? AppColor.whiteColor
-                                      : AppColor.blackColor,
+                              border: c.selectedType == data
+                                  ? null
+                                  : Border.all(color: AppColor.greyColor),
+                              bgColor: c.selectedType == data
+                                  ? AppColor.primaryColor
+                                  : AppColor.whiteColor,
+                              textColor: c.selectedType == data
+                                  ? AppColor.whiteColor
+                                  : AppColor.blackColor,
                               height: 40.h,
                             ),
                           );
@@ -162,29 +157,28 @@ class SearchWorkoutView extends StatelessWidget {
                 AppSpacing.h20,
 
                 Expanded(
-                  child:
-                      c.isLoadingWorkoutPlan
-                          ? Center(
-                            child: CustomCircularLoader(
-                              color: AppColor.primaryColor,
-                            ),
-                          )
-                          : (!c.isLoadingWorkoutPlan &&
-                              c.workoutModel != null &&
-                              (c.workoutModel?.programs ?? []).isNotEmpty)
-                          ? ListView.builder(
-                            padding: EdgeInsets.symmetric(horizontal: 16.h),
-                            itemCount: (c.workoutModel?.programs ?? []).length,
-                            shrinkWrap: true,
-                            itemBuilder: (context, index) {
-                              final data =
-                                  (c.workoutModel?.programs ?? [])[index];
-                              return (data.title ?? '').toLowerCase().contains(
-                                    c.searchTXTController.text
-                                        .trim()
-                                        .toLowerCase(),
-                                  )
-                                  ? popularWorkoutWidget(
+                  child: c.isLoadingWorkoutPlan
+                      ? Center(
+                          child: CustomCircularLoader(
+                            color: AppColor.primaryColor,
+                          ),
+                        )
+                      : (!c.isLoadingWorkoutPlan &&
+                            c.workoutModel != null &&
+                            (c.workoutModel?.programs ?? []).isNotEmpty)
+                      ? ListView.builder(
+                          padding: EdgeInsets.symmetric(horizontal: 16.h),
+                          itemCount: (c.workoutModel?.programs ?? []).length,
+                          shrinkWrap: true,
+                          itemBuilder: (context, index) {
+                            final data =
+                                (c.workoutModel?.programs ?? [])[index];
+                            return (data.title ?? '').toLowerCase().contains(
+                                  c.searchTXTController.text
+                                      .trim()
+                                      .toLowerCase(),
+                                )
+                                ? popularWorkoutWidget(
                                     margin: EdgeInsets.only(bottom: 16.h),
                                     image: data.image ?? '',
                                     title: data.title ?? '',
@@ -193,7 +187,7 @@ class SearchWorkoutView extends StatelessWidget {
                                     onTap: () {
                                       Get.find<HomeController>()
                                           .getProgramRoutines(
-                                            id: data.levelId ?? '',
+                                            id: (data.levelId ?? '').toString(),
                                           );
                                       Get.toNamed(
                                         AppRoutes.kProgramRoutinesView,
@@ -201,10 +195,10 @@ class SearchWorkoutView extends StatelessWidget {
                                       // Get.toNamed(AppRoutes.kHomeDetailsView);
                                     },
                                   )
-                                  : Container();
-                            },
-                          )
-                          : Container(),
+                                : Container();
+                          },
+                        )
+                      : Container(),
                 ),
                 AppSpacing.h5,
               ],

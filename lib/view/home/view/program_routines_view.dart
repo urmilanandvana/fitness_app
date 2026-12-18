@@ -1,6 +1,8 @@
 import 'package:fitness_app/core/utills/app_color.dart';
 import 'package:fitness_app/core/utills/app_spacing.dart';
 import 'package:fitness_app/core/utills/global.dart';
+import 'package:fitness_app/core/utills/permission.dart';
+import 'package:fitness_app/core/utills/progress_indicator.dart';
 import 'package:fitness_app/core/widget/circular_progress_widget.dart';
 import 'package:fitness_app/core/widget/common_widget.dart';
 import 'package:fitness_app/core/widget/text.dart';
@@ -17,71 +19,97 @@ class ProgramRoutinesView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColor.whiteColor,
-      appBar: AppBar(
-        leading: Container(),
 
-        toolbarHeight: 0,
+      appBar: AppBar(
         backgroundColor: AppColor.whiteColor,
         surfaceTintColor: AppColor.whiteColor,
-        elevation: 0,
+        leading: GestureDetector(
+          onTap: () {
+            Get.back();
+          },
+          child: Icon(Icons.arrow_back, color: AppColor.textPrimaryColor),
+        ),
+        centerTitle: true,
+        title: cText(
+          text: Get.find<HomeController>().programRoutinesModel?.title ?? '',
+          fontWeight: FontWeight.w600,
+
+          textAlign: TextAlign.center,
+          fontSize: 16.sp,
+        ),
       ),
       body: GetBuilder<HomeController>(
         builder: (c) {
-          return c.isLoadingProgramRoutines
+          return !c.internet
+              ? noInternetWidget(
+                  onTap: () async {
+                    ProgressLoader.show();
+
+                    c.internet = await isInternet();
+
+                    ProgressLoader.hide();
+                  },
+                )
+              : c.isLoadingProgramRoutines
               ? Center(
-                child: CustomCircularLoader(color: AppColor.primaryColor),
-              )
+                  child: CustomCircularLoader(color: AppColor.primaryColor),
+                )
               : (!c.isLoadingProgramRoutines && c.programRoutinesModel != null)
               ? SingleChildScrollView(
-                padding: EdgeInsets.all(16.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    cText(
-                      text: c.programRoutinesModel?.title ?? '',
-                      color: AppColor.textPrimaryColor,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 18.sp,
-                    ),
-                    AppSpacing.h10,
-                    cText(
-                      text: c.programRoutinesModel?.programDescription ?? "",
-                      color: AppColor.lableColor,
-                      fontSize: 12.sp,
-                    ),
-                    AppSpacing.h20,
+                  padding: EdgeInsets.all(16.h),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // cText(
+                      //   text: c.programRoutinesModel?.title ?? '',
+                      //   color: AppColor.textPrimaryColor,
+                      //   fontWeight: FontWeight.w600,
+                      //   fontSize: 18.sp,
+                      // ),
+                      AppSpacing.h10,
+                      cText(
+                        text: c.programRoutinesModel?.programDescription ?? "",
+                        color: AppColor.lableColor,
+                        fontSize: 12.sp,
+                      ),
+                      AppSpacing.h20,
 
-                    (!c.isLoadingProgramRoutines &&
-                            (c.programRoutinesModel?.routines ?? []).isNotEmpty)
-                        ? ListView.builder(
-                          shrinkWrap: true,
-                          physics: NeverScrollableScrollPhysics(),
-                          itemCount:
-                              (c.programRoutinesModel?.routines ?? []).length,
+                      (!c.isLoadingProgramRoutines &&
+                              (c.programRoutinesModel?.routines ?? [])
+                                  .isNotEmpty)
+                          ? ListView.builder(
+                              shrinkWrap: true,
+                              physics: NeverScrollableScrollPhysics(),
+                              itemCount:
+                                  (c.programRoutinesModel?.routines ?? [])
+                                      .length,
 
-                          itemBuilder: (context, index) {
-                            final data =
-                                (c.programRoutinesModel?.routines ?? [])[index];
+                              itemBuilder: (context, index) {
+                                final data =
+                                    (c.programRoutinesModel?.routines ??
+                                    [])[index];
 
-                            return imageWithTextWidget(
-                              onTap: () {
-                                c.getRoutineDetails(id: data.routineId ?? '');
-                                Get.toNamed(AppRoutes.kHomeDetailsView);
+                                return imageWithTextWidget(
+                                  onTap: () {
+                                    c.getRoutineDetails(
+                                      id: (data.routineId ?? '').toString(),
+                                    );
+                                    Get.toNamed(AppRoutes.kHomeDetailsView);
+                                  },
+                                  padding: EdgeInsets.only(bottom: 20.h),
+                                  image: '',
+                                  title: data.routineName ?? '',
+                                  firstText: '${data.durationMin} mins',
+                                  secondText:
+                                      c.programRoutinesModel?.levelName ?? '',
+                                );
                               },
-                              padding: EdgeInsets.only(bottom: 20.h),
-                              image: '',
-                              title: data.routineName ?? '',
-                              firstText: '${data.durationMin} mins',
-                              secondText:
-                                  c.programRoutinesModel?.levelName ?? '',
-                            );
-                          },
-                        )
-                        : Center(child: cText(text: Global.emtyMsg)),
-                  ],
-                ),
-              )
-              : Center(child: cText(text: Global.emtyMsg));
+                            )
+                          : Center(child: cText(text: Global.emtyMsg)),
+                    ],
+                  ),
+                )
+              : noDataWidget(msg: Global.emtyMsg);
         },
       ),
     );

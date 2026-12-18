@@ -12,7 +12,8 @@ import 'package:get/get.dart';
 class LightSignUpController extends GetxController {
   int selectedIndex = 0;
   int currentPage = 0;
-  String gender = "Male";
+  String gender = "Man";
+
   String? selectedActivityLevel;
   String? selectedWorkoutGoal;
   String? selectedPushUpsDo;
@@ -26,6 +27,14 @@ class LightSignUpController extends GetxController {
   int? selectedPushUpsMax = 10;
   String? title;
   PageController pageController = PageController();
+  FixedExtentScrollController ageFixedScrollController =
+      FixedExtentScrollController();
+  FixedExtentScrollController heightFixedScrollController =
+      FixedExtentScrollController();
+  FixedExtentScrollController workoutPlanFixedScrollController =
+      FixedExtentScrollController();
+  FixedExtentScrollController weightFixedScrollController =
+      FixedExtentScrollController();
 
   @override
   void onInit() {
@@ -33,11 +42,8 @@ class LightSignUpController extends GetxController {
       currentPage = Get.arguments?['page_index'];
       title = Get.arguments?['title'];
 
-      Global.printDebug("--------------->currentPage-->${currentPage}");
       if (title != null) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          pageController.jumpToPage(currentPage);
-        });
+        log("------currentPage--->${currentPage}");
         if (currentPage == 0) {
           gender = Get.arguments?['value'];
           selectedIndex = gender == 'Man' ? 0 : 1;
@@ -45,10 +51,30 @@ class LightSignUpController extends GetxController {
           focusArea = Get.arguments?['value'];
         } else if (currentPage == 2) {
           selectedAge = Get.arguments?['value'];
+          ageFixedScrollController = FixedExtentScrollController(
+            initialItem:
+                ((Get.arguments?['value'] ?? 0) -
+                        Global.lightSignUpList[2]['start'])
+                    as int,
+          );
+
+          update();
         } else if (currentPage == 3) {
           selectedHeight = Get.arguments?['value'];
+          heightFixedScrollController = FixedExtentScrollController(
+            initialItem:
+                (Get.arguments?['value'] - Global.lightSignUpList[3]['start'])
+                    as int,
+          );
+          update();
         } else if (currentPage == 4) {
           selectedweight = Get.arguments?['value'];
+          weightFixedScrollController = FixedExtentScrollController(
+            initialItem:
+                (Get.arguments?['value'] - Global.lightSignUpList[4]['start'])
+                    as int,
+          );
+          update();
         } else if (currentPage == 5) {
           selectedActivityLevel = Get.arguments?['value'];
         } else if (currentPage == 6) {
@@ -59,17 +85,45 @@ class LightSignUpController extends GetxController {
           selectedPushUpsDo = Get.arguments?['value'];
         } else if (currentPage == 9) {
           selectedWorkoutPlan = Get.arguments?['value'];
+          workoutPlanFixedScrollController = FixedExtentScrollController(
+            initialItem:
+                (Get.arguments?['value'] - Global.lightSignUpList[9]['start'])
+                    as int,
+          );
+          update();
         }
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          pageController.jumpToPage(currentPage);
+        });
+
         update();
+      } else {
+        ageFixedScrollController = FixedExtentScrollController(
+          initialItem:
+              (selectedAge - Global.lightSignUpList[2]['start']) as int,
+        );
+        heightFixedScrollController = FixedExtentScrollController(
+          initialItem:
+              (selectedHeight - Global.lightSignUpList[3]['start']) as int,
+        );
+        weightFixedScrollController = FixedExtentScrollController(
+          initialItem:
+              (selectedweight - Global.lightSignUpList[4]['start']) as int,
+        );
+        workoutPlanFixedScrollController = FixedExtentScrollController(
+          initialItem:
+              (selectedWorkoutPlan - Global.lightSignUpList[9]['start']) as int,
+        );
       }
-    } catch (e) {}
+    } catch (e) {
+      log("------e--->${e}");
+    }
     super.onInit();
   }
 
   insertUserData({required BuildContext context}) async {
     try {
       processingDialog(context: context, msg: "Please wait...");
-
       Future.delayed(Duration(milliseconds: 500), () async {
         final user = UserModel(
           country: "India",
@@ -110,7 +164,6 @@ class LightSignUpController extends GetxController {
       processingDialog(context: context, msg: "Please wait...");
       Future.delayed(Duration(milliseconds: 500), () async {
         String query = '';
-
         if (currentPage == 0) {
           query = "gender = '$gender'";
         } else if (currentPage == 1) {
@@ -143,7 +196,6 @@ class LightSignUpController extends GetxController {
           "-----------sql----->${'UPDATE ${FitnessDb.usersTable} SET $query WHERE id = ${HiveService().getValue(HiveService.userId)}'}",
         );
         Global.printDebug("-----------result----->$result");
-
         Get.back();
         if (result > 0) {
           Get.back(result: 'true');

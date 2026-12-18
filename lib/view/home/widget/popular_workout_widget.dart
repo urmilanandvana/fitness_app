@@ -29,6 +29,7 @@ Widget popularWorkoutWidget({
               height: 0.12.sh,
               width: 0.12.sh,
               fit: BoxFit.cover,
+              memCacheWidth: 200,
             ),
           ),
           AppSpacing.w15,

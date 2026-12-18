@@ -25,12 +25,12 @@ class WorkoutModel {
 }
 
 class Program {
-  String? programId;
-  String? title;
-  String? image;
-  String? time;
-  String? level;
-  String? levelId;
+  var programId;
+  var title;
+  var image;
+  var time;
+  var level;
+  var levelId;
 
   Program({
     this.programId,

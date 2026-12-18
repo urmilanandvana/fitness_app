@@ -7,11 +7,11 @@ String routineDetailsModelToJson(RoutineDetailsModel data) =>
     json.encode(data.toJson());
 
 class RoutineDetailsModel {
-  String? title;
-  String? image;
-  String? description;
-  String? time;
-  String? kcal;
+  var title;
+  var image;
+  var description;
+  var time;
+  var kcal;
   List<Workout>? workouts;
 
   RoutineDetailsModel({
@@ -49,13 +49,13 @@ class RoutineDetailsModel {
 }
 
 class Workout {
-  String? name;
-  String? thumb;
-  String? animationUrl;
-  String? videoUrl;
-  String? exerciseOrder;
-  String? sets;
-  String? repsTime;
+  var name;
+  var thumb;
+  var animationUrl;
+  var videoUrl;
+  var exerciseOrder;
+  var sets;
+  var repsTime;
 
   Workout({
     this.name,

@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:fitness_app/core/utills/app_color.dart';
 import 'package:fitness_app/core/utills/global.dart';
 import 'package:fitness_app/core/widget/text.dart';
@@ -48,25 +50,32 @@ class WorkoutPreferencesView extends StatelessWidget {
             {
               'id': 2,
               "title": 'Age',
-              "value": '${c.userData?.age ?? ''} years',
+              "value": c.userData?.age ?? 0,
+              'unit': ' years',
               'page_index': 2,
             },
             {
               'id': 3,
               "title": 'Height',
-              "value": '${c.userData?.height ?? ''} cm',
+              "value": c.userData?.height ?? 0,
+              'unit': ' cm',
+
               'page_index': 3,
             },
             {
               'id': 4,
               "title": 'Weight',
-              "value": '${c.userData?.weight ?? ''} kg',
+              "value": c.userData?.weight ?? 0,
+              'unit': ' kg',
+
               'page_index': 4,
             },
             {
               'id': 5,
               "title": 'Weekly Workout Plan',
-              "value": '${c.userData?.weeklyWorkoutPlan ?? ''} days',
+              "value": c.userData?.weeklyWorkoutPlan ?? 0,
+              'unit': ' days',
+
               'page_index': 9,
             },
             {'id': 6, "title": 'Training Rest', "value": '20 sec'},
@@ -96,6 +105,7 @@ class WorkoutPreferencesView extends StatelessWidget {
                 return GestureDetector(
                   onTap: () async {
                     if (data['page_index'] != null) {
+                      log("-------------value ---->${data['value']}");
                       final result = await Get.toNamed(
                         AppRoutes.kLightSignUpView,
                         arguments: {
@@ -138,7 +148,8 @@ class WorkoutPreferencesView extends StatelessWidget {
                           )
                         else
                           cText(
-                            text: data['value'],
+                            text:
+                                '${data['value']}${data['unit'] != null ? '${data['unit']}' : ''}',
                             fontSize: 13.sp,
                             fontWeight: FontWeight.w400,
                             color: AppColor.lightTextPrimaryColor,

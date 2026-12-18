@@ -336,8 +336,10 @@ class Global {
     {"title": "Theme", "value": "Light"},
   ];
   static printDebug(String msg) {
-    if (kDebugMode) {
-      log(msg);
-    }
+    // if (kDebugMode) {
+
+    debugPrint(msg);
+    log(msg);
+    // }
   }
 }

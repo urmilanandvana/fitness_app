@@ -1,7 +1,10 @@
+import 'dart:developer';
+
 import 'package:fitness_app/core/utills/app_color.dart';
 import 'package:fitness_app/core/utills/app_spacing.dart';
 import 'package:fitness_app/core/utills/global.dart';
 import 'package:fitness_app/core/widget/button_widget.dart';
+import 'package:fitness_app/core/widget/image.dart';
 import 'package:fitness_app/core/widget/text.dart';
 import 'package:fitness_app/routes/app_routes.dart';
 import 'package:fitness_app/view/home/controller/home_controller.dart';
@@ -39,7 +42,9 @@ class GetReadyView extends StatelessWidget {
                 AppSpacing.w10,
                 Expanded(
                   child: LinearProgressIndicator(
-                    value: 0.1,
+                    value:
+                        (c.currentWorkoutIndex + 1) /
+                        (c.routineDetailsModel?.workouts?.length ?? 0),
                     minHeight: 5.h,
                     borderRadius: BorderRadius.circular(10.r),
                     valueColor: AlwaysStoppedAnimation<Color>(
@@ -50,10 +55,120 @@ class GetReadyView extends StatelessWidget {
                   ),
                 ),
                 AppSpacing.w10,
+                GestureDetector(
+                  onTap: () async {
+                    await showModalBottomSheet(
+                      context: context,
+                      backgroundColor: AppColor.whiteColor,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10.r),
+                      ),
+                      builder: (context) {
+                        return Container(
+                          padding: EdgeInsets.all(15.h),
+                          decoration: BoxDecoration(
+                            color: AppColor.whiteColor,
+                            borderRadius: BorderRadius.circular(10.r),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              cText(
+                                text: "Sound Settings",
+                                color: AppColor.textPrimaryColor,
+                                fontWeight: FontWeight.w600,
+                                textAlign: TextAlign.center,
+                                fontSize: 16.sp,
+                              ),
+                              AppSpacing.h20,
+                              ...List.generate(Global.soundSettingList.length, (
+                                index,
+                              ) {
+                                var data = Global.soundSettingList[index];
+                                return Padding(
+                                  padding: EdgeInsets.only(bottom: 10.h),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        data['icon'],
+                                        color: AppColor.greyColor,
+                                      ),
+                                      AppSpacing.w10,
+                                      Expanded(
+                                        child: cText(
+                                          text: data['title'],
+                                          color: AppColor.textPrimaryColor,
+                                        ),
+                                      ),
+                                      Switch(
+                                        value: data['switch'],
+                                        thumbIcon: WidgetStatePropertyAll(
+                                          Icon(
+                                            Icons.circle,
+                                            color: AppColor.whiteColor,
+                                          ),
+                                        ),
+                                        materialTapTargetSize:
+                                            MaterialTapTargetSize.shrinkWrap,
+                                        trackColor: WidgetStatePropertyAll(
+                                          AppColor.lableColor,
+                                        ),
 
-                Icon(
-                  Icons.volume_up_outlined,
-                  color: AppColor.textPrimaryColor,
+                                        trackOutlineColor:
+                                            WidgetStatePropertyAll(
+                                              AppColor.lableColor,
+                                            ),
+                                        activeColor: AppColor.primaryColor,
+
+                                        thumbColor: WidgetStatePropertyAll(
+                                          AppColor.whiteColor,
+                                        ),
+                                        onChanged: (value) {
+                                          data['switch'] = !data['switch'];
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }),
+                              AppSpacing.h20,
+                              Row(
+                                spacing: 16.sp,
+                                children: [
+                                  Expanded(
+                                    child: ButtonWidget(
+                                      text: 'Cancel',
+                                      textColor: AppColor.primaryColor,
+                                      bgColor: AppColor.negativeButtonColor,
+                                      onTap: () {
+                                        Get.back();
+                                      },
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: ButtonWidget(
+                                      text: 'Ok',
+                                      onTap: () {
+                                        // c.showDone = !c.showDone;
+                                        c.update();
+                                        Get.back();
+                                      },
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              AppSpacing.h10,
+                            ],
+                          ),
+                        );
+                      },
+                    );
+                  },
+                  child: Icon(
+                    Icons.volume_up_outlined,
+                    color: AppColor.textPrimaryColor,
+                  ),
                 ),
               ],
             ),
@@ -84,9 +199,19 @@ class GetReadyView extends StatelessWidget {
                   ],
                 ),
                 AppSpacing.h10,
-                Expanded(child: Image.asset("assets/images/push_up.png")),
+                Expanded(
+                  child: netWorkImage(
+                    imageUrl:
+                        c
+                            .routineDetailsModel
+                            ?.workouts?[c.currentWorkoutIndex]
+                            .animationUrl ??
+                        '',
+                    memCacheWidth: 800,
+                  ),
+                ),
                 AppSpacing.h10,
-                if (!c.showDone) ...[
+                if (c.showWorkoutPageIndex == 0) ...[
                   cText(
                     text: "Get Ready!",
                     color: AppColor.primaryColor,
@@ -94,58 +219,181 @@ class GetReadyView extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                   AppSpacing.h16,
-                  labelWithInfoIcon(text: "Push-up", icon: Icons.info_outline),
+                  labelWithInfoIcon(
+                    text:
+                        c
+                            .routineDetailsModel
+                            ?.workouts?[c.currentWorkoutIndex]
+                            .name ??
+                        '',
+                    icon: Icons.info_outline,
+                  ),
                 ],
                 AppSpacing.h16,
-                if (c.showDone) ...[
-                  labelWithInfoIcon(text: "Push-up", icon: Icons.info_outline),
+                if (c.showWorkoutPageIndex == 1) ...[
+                  labelWithInfoIcon(
+                    text:
+                        c
+                            .routineDetailsModel
+                            ?.workouts?[c.currentWorkoutIndex]
+                            .name ??
+                        '',
+                    icon: Icons.info_outline,
+                  ),
+
                   AppSpacing.h16,
+
                   cText(
-                    text: "X10",
+                    text:
+                        '00:${c.secounds.toString().length == 1 ? '0' : ''}${c.secounds}',
                     color: AppColor.textPrimaryColor,
                     fontSize: 40.sp,
                     fontWeight: FontWeight.w600,
                   ),
                   AppSpacing.h16,
                   ButtonWidget(
-                    text: 'DONE',
-                    tralingWidget: Padding(
-                      padding: EdgeInsets.only(left: 10.w),
-                      child: Icon(Icons.check, color: AppColor.whiteColor),
-                    ),
+                    text: c.showDone ? 'DONE' : 'PAUSE',
+
+                    onTap: () {
+                      if (c.showDone) {
+                        if ((c.currentWorkoutIndex <
+                            ((c.routineDetailsModel?.workouts?.length ?? 0) -
+                                1))) {
+                          c.restTime = 12;
+
+                          c.restTimeSet();
+
+                          Get.toNamed(
+                            AppRoutes.kRestView,
+                            arguments: {
+                              'status': 'rest',
+                              'name':
+                                  c
+                                      .routineDetailsModel
+                                      ?.workouts?[c.currentWorkoutIndex]
+                                      .name ??
+                                  '',
+                              'time':
+                                  '00:${c.secounds.toString().length == 1 ? '0' : ''}${c.secounds}',
+                            },
+                          );
+                        } else {
+                          Get.toNamed(
+                            AppRoutes.kWorkoutCompletedView,
+                            arguments: {
+                              'workout':
+                                  '${c.routineDetailsModel?.workouts?.length ?? 0}',
+
+                              'minutes': c.routineDetailsModel?.time ?? '0',
+                              'kcal': c.routineDetailsModel?.kcal ?? '0',
+                            },
+                          );
+                        }
+                      } else {
+                        c.pauseTimer();
+                        Get.toNamed(
+                          AppRoutes.kRestView,
+                          arguments: {
+                            'status': 'pause',
+                            'name':
+                                c
+                                    .routineDetailsModel
+                                    ?.workouts?[c.currentWorkoutIndex]
+                                    .name ??
+                                '',
+                            'time':
+                                '00:${c.secounds.toString().length == 1 ? '0' : ''}${c.secounds}',
+                          },
+                        );
+                      }
+                    },
+                    leadingWidget: c.showDone
+                        ? null
+                        : Padding(
+                            padding: EdgeInsets.only(left: 10.w),
+                            child: Icon(
+                              Icons.pause,
+                              color: AppColor.whiteColor,
+                            ),
+                          ),
+                    tralingWidget: !c.showDone
+                        ? null
+                        : Padding(
+                            padding: EdgeInsets.only(left: 10.w),
+                            child: Icon(
+                              Icons.check,
+                              color: AppColor.whiteColor,
+                            ),
+                          ),
                   ),
                   AppSpacing.h16,
                   Row(
                     spacing: 16.sp,
                     children: [
                       Expanded(
-                        child: ButtonWidget(
-                          text: "Previous",
-                          bgColor: AppColor.primaryColor.withOpacity(0.1),
-                          textColor: AppColor.primaryColor,
-                          leadingWidget: Padding(
-                            padding: EdgeInsets.only(right: 10.sp),
-                            child: Icon(
-                              Icons.skip_previous_rounded,
-                              color: AppColor.primaryColor,
+                        child: Opacity(
+                          opacity: c.currentWorkoutIndex == 0 ? 0.4 : 1,
+                          child: ButtonWidget(
+                            text: "Previous",
+
+                            onTap: () {
+                              if (c.currentWorkoutIndex != 0) {
+                                c.currentWorkoutIndex--;
+                                c.secounds = 59;
+                                c.showDone = false;
+
+                                c.pauseTimer();
+                                c.setTimer();
+
+                                c.update();
+                              }
+                            },
+                            bgColor: AppColor.primaryColor.withOpacity(0.1),
+                            textColor: AppColor.primaryColor,
+                            leadingWidget: Padding(
+                              padding: EdgeInsets.only(right: 10.sp),
+                              child: Icon(
+                                Icons.skip_previous_rounded,
+                                color: AppColor.primaryColor,
+                              ),
                             ),
                           ),
                         ),
                       ),
                       Expanded(
-                        child: ButtonWidget(
-                          text: "Skip",
+                        child: Opacity(
+                          opacity:
+                              (c.currentWorkoutIndex <
+                                  ((c.routineDetailsModel?.workouts?.length ??
+                                          0) -
+                                      1))
+                              ? 1
+                              : 0.5,
+                          child: ButtonWidget(
+                            text: "Skip",
 
-                          onTap: () {
-                            Get.toNamed(AppRoutes.kRestView);
-                          },
-                          bgColor: AppColor.primaryColor.withOpacity(0.1),
-                          textColor: AppColor.primaryColor,
-                          tralingWidget: Padding(
-                            padding: EdgeInsets.only(left: 10.sp),
-                            child: Icon(
-                              Icons.skip_next_rounded,
-                              color: AppColor.primaryColor,
+                            onTap: () {
+                              if (c.currentWorkoutIndex <
+                                  ((c.routineDetailsModel?.workouts?.length ??
+                                          0) -
+                                      1)) {
+                                c.currentWorkoutIndex++;
+                                c.secounds = 59;
+                                c.showDone = false;
+                                c.pauseTimer();
+
+                                c.setTimer();
+                                c.update();
+                              }
+                            },
+                            bgColor: AppColor.primaryColor.withOpacity(0.1),
+                            textColor: AppColor.primaryColor,
+                            tralingWidget: Padding(
+                              padding: EdgeInsets.only(left: 10.sp),
+                              child: Icon(
+                                Icons.skip_next_rounded,
+                                color: AppColor.primaryColor,
+                              ),
                             ),
                           ),
                         ),
@@ -169,9 +417,13 @@ class GetReadyView extends StatelessWidget {
                         child: CircularPercentIndicator(
                           radius: 1.sw / 5,
                           lineWidth: 15,
-                          percent: 0.75,
+                          percent:
+                              c.currentWorkoutIndex +
+                              1 /
+                                  (c.routineDetailsModel?.workouts?.length ??
+                                      1),
                           center: cText(
-                            text: '5',
+                            text: '${c.currentWorkoutIndex + 1}',
                             color: AppColor.textPrimaryColor,
                             fontSize: 32.sp,
                             fontWeight: FontWeight.w700,
@@ -184,127 +436,9 @@ class GetReadyView extends StatelessWidget {
                       ),
                       IconButton(
                         onPressed: () async {
-                          await showModalBottomSheet(
-                            context: context,
-                            backgroundColor: AppColor.whiteColor,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10.r),
-                            ),
-                            builder: (context) {
-                              return Container(
-                                padding: EdgeInsets.all(15.h),
-                                decoration: BoxDecoration(
-                                  color: AppColor.whiteColor,
-                                  borderRadius: BorderRadius.circular(10.r),
-                                ),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    cText(
-                                      text: "Sound Settings",
-                                      color: AppColor.textPrimaryColor,
-                                      fontWeight: FontWeight.w600,
-                                      textAlign: TextAlign.center,
-                                      fontSize: 16.sp,
-                                    ),
-                                    AppSpacing.h20,
-                                    ...List.generate(
-                                      Global.soundSettingList.length,
-                                      (index) {
-                                        var data =
-                                            Global.soundSettingList[index];
-                                        return Padding(
-                                          padding: EdgeInsets.only(
-                                            bottom: 10.h,
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              Icon(
-                                                data['icon'],
-                                                color: AppColor.greyColor,
-                                              ),
-                                              AppSpacing.w10,
-                                              Expanded(
-                                                child: cText(
-                                                  text: data['title'],
-                                                  color:
-                                                      AppColor.textPrimaryColor,
-                                                ),
-                                              ),
-                                              Switch(
-                                                value: data['switch'],
-                                                thumbIcon:
-                                                    WidgetStatePropertyAll(
-                                                      Icon(
-                                                        Icons.circle,
-                                                        color:
-                                                            AppColor.whiteColor,
-                                                      ),
-                                                    ),
-                                                materialTapTargetSize:
-                                                    MaterialTapTargetSize
-                                                        .shrinkWrap,
-                                                trackColor:
-                                                    WidgetStatePropertyAll(
-                                                      AppColor.lableColor,
-                                                    ),
+                          c.showWorkoutPageIndex = 1;
 
-                                                trackOutlineColor:
-                                                    WidgetStatePropertyAll(
-                                                      AppColor.lableColor,
-                                                    ),
-                                                activeColor:
-                                                    AppColor.primaryColor,
-
-                                                thumbColor:
-                                                    WidgetStatePropertyAll(
-                                                      AppColor.whiteColor,
-                                                    ),
-                                                onChanged: (value) {
-                                                  data['switch'] =
-                                                      !data['switch'];
-                                                },
-                                              ),
-                                            ],
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                    AppSpacing.h20,
-                                    Row(
-                                      spacing: 16.sp,
-                                      children: [
-                                        Expanded(
-                                          child: ButtonWidget(
-                                            text: 'Cancel',
-                                            textColor: AppColor.primaryColor,
-                                            bgColor:
-                                                AppColor.negativeButtonColor,
-                                            onTap: () {
-                                              Get.back();
-                                            },
-                                          ),
-                                        ),
-                                        Expanded(
-                                          child: ButtonWidget(
-                                            text: 'Ok',
-                                            onTap: () {
-                                              c.showDone = !c.showDone;
-                                              c.update();
-                                              Get.back();
-                                            },
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    AppSpacing.h10,
-                                  ],
-                                ),
-                              );
-                            },
-                          );
-
+                          c.setTimer();
                           c.update();
                         },
 

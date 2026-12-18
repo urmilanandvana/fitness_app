@@ -46,19 +46,19 @@ Widget viewAllText({
         GestureDetector(
           onTap: onTap,
           child: Row(
-            spacing: AppSpacing.rowSpace,
+            spacing: 5.w,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               cText(
                 text: "View All",
-                fontSize: 13.sp,
+                fontSize: 12.sp,
                 color: AppColor.primaryColor,
                 fontWeight: FontWeight.w600,
               ),
               Icon(
                 Icons.arrow_forward_ios_rounded,
                 color: AppColor.primaryColor,
-                size: 16.sp,
+                size: 15.sp,
               ),
             ],
           ),

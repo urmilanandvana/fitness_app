@@ -1,3 +1,4 @@
+import 'package:fitness_app/core/utills/permission.dart';
 import 'package:fitness_app/model/workout_model.dart';
 import 'package:fitness_app/service/api_endpoint.dart';
 import 'package:fitness_app/service/api_service.dart';
@@ -12,9 +13,19 @@ class DiscoverController extends GetxController {
   bool isErrorWorkoutPlan = false;
 
   List<String> workoutType = [];
+  bool internet = true;
 
   getWorkOut() async {
     try {
+      internet = true;
+      update();
+
+      if (!(await isInternet())) {
+        internet = false;
+
+        update();
+        return;
+      }
       isErrorWorkoutPlan = false;
       isLoadingWorkoutPlan = true;
       update();
@@ -31,20 +42,15 @@ class DiscoverController extends GetxController {
             workoutType.add(data.level ?? '');
           }
         });
-        workoutAdvancedModel.programs =
-            response.data?.programs
-                ?.where((element) => element.level?.toLowerCase() == 'advanced')
-                .toList();
-        workoutBeginnerModel.programs =
-            response.data?.programs
-                ?.where((element) => element.level?.toLowerCase() == 'beginner')
-                .toList();
-        workoutInterMediateModel.programs =
-            response.data?.programs
-                ?.where(
-                  (element) => element.level?.toLowerCase() == 'intermediate',
-                )
-                .toList();
+        workoutAdvancedModel.programs = response.data?.programs
+            ?.where((element) => element.level?.toLowerCase() == 'advanced')
+            .toList();
+        workoutBeginnerModel.programs = response.data?.programs
+            ?.where((element) => element.level?.toLowerCase() == 'beginner')
+            .toList();
+        workoutInterMediateModel.programs = response.data?.programs
+            ?.where((element) => element.level?.toLowerCase() == 'intermediate')
+            .toList();
         update();
       } else {}
 
